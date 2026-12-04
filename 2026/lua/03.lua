@@ -20,22 +20,32 @@ function get_forest_layout(grid)
     return m
 end
 
-function get_number_of_squares(forest)
+function get_number_of_rotated_squares(forest, find_rotated)
+    if find_rotated == nil then
+        find_rotated = true
+    end
     local number_of_squares = 0
     for r, row in pairs(forest.trees) do
         for c, col in pairs(row) do
-            for i = 1, forest.cols - c do
-                if (
-                    forest.trees[r][c+i] ~= nil
-                    and forest.trees[r+i] ~= nil and forest.trees[r+i][c] ~= nil
-                    and forest.trees[r+i] ~= nil and forest.trees[r+i][c+i] ~= nil
-                ) then
-                    number_of_squares = number_of_squares + 1
+            for i = 1, forest.rows-r do
+                local stop_cols = find_rotated and forest.cols - c or 0
+                for j = 0, stop_cols do
+                    if (
+                        forest.trees[r+i] ~= nil and forest.trees[r+i][c+j] ~= nil
+                        and forest.trees[r+j] ~= nil and forest.trees[r+j][c-i] ~= nil
+                        and forest.trees[r+i+j] ~= nil and forest.trees[r+i+j][c+j-i] ~= nil
+                    ) then
+                        number_of_squares = number_of_squares + 1
+                    end
                 end
             end
         end
     end
     return number_of_squares
+end
+
+function get_number_of_squares(forest)
+    return get_number_of_rotated_squares(forest, false)
 end
 
 local ASSERT_ERROR = "Not equals"
@@ -108,3 +118,70 @@ assert(get_number_of_squares(get_forest_layout([[#####
 #####]])) == 30, ASSERT_ERROR)
 
 print("Number of squares:", get_number_of_squares(get_forest_layout(input)))
+
+-- Part two
+-- One square
+
+assert(get_number_of_rotated_squares(get_forest_layout([[#...#
+.....
+.....
+.....
+#...#]])) == 1, ASSERT_ERROR)
+
+assert(get_number_of_rotated_squares(get_forest_layout([[.#...
+....#
+.....
+#....
+...#.]])) == 1, ASSERT_ERROR)
+
+assert(get_number_of_rotated_squares(get_forest_layout([[..#..
+.....
+#...#
+.....
+..#..]])) == 1, ASSERT_ERROR)
+
+assert(get_number_of_rotated_squares(get_forest_layout([[....#..
+.......
+#......
+.......
+......#
+.......
+..#....]])) == 1, ASSERT_ERROR)
+
+-- Five squares
+
+assert(get_number_of_rotated_squares(get_forest_layout([[#.###
+.##.#
+##.##
+.#.#.
+.##.#]])) == 5, ASSERT_ERROR)
+
+-- Six squares
+
+assert(get_number_of_rotated_squares(get_forest_layout([[#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#]])) == 6, ASSERT_ERROR)
+
+assert(get_number_of_rotated_squares(get_forest_layout([[..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..]])) == 6, ASSERT_ERROR)
+
+-- 196 squares
+
+assert(get_number_of_rotated_squares(get_forest_layout([[#######
+#######
+#######
+#######
+#######
+#######
+#######]])) == 196, ASSERT_ERROR)
+
+print("Number of squares (two):", get_number_of_rotated_squares(get_forest_layout(input)))
