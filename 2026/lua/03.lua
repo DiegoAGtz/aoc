@@ -21,9 +21,7 @@ function get_forest_layout(grid)
 end
 
 function get_number_of_rotated_squares(forest, find_rotated)
-    if find_rotated == nil then
-        find_rotated = true
-    end
+    if find_rotated == nil then find_rotated = true end
     local number_of_squares = 0
     for r, row in pairs(forest.trees) do
         for c, col in pairs(row) do
